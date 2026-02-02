@@ -17,6 +17,7 @@ import time
 import tracemalloc
 
 
+
 # ------------------------
 # MERGE SORT
 # ------------------------
@@ -54,16 +55,28 @@ def merge(left, right):
 # QUICK SORT
 # ------------------------
 def quick_sort(arr, low, high):
-    """Sorts a list in place using Quick Sort."""
-    if low < high:
-        pivot_index = partition(arr, low, high)
-        quick_sort(arr, low, pivot_index - 1)
-        quick_sort(arr, pivot_index + 1, high)
+    """
+    Quick Sort with random pivot and smaller-side recursion first
+    to reduce the chance of deep recursion.
+    """
+    while low < high:
+        pivot_index = partition_random(arr, low, high)
+
+        # Recurse on the smaller side first (reduces max recursion depth)
+        if (pivot_index - 1 - low) < (high - (pivot_index + 1)):
+            quick_sort(arr, low, pivot_index - 1)
+            low = pivot_index + 1
+        else:
+            quick_sort(arr, pivot_index + 1, high)
+            high = pivot_index - 1
 
 
-def partition(arr, low, high):
-    """Partitions the list around a pivot element."""
-    pivot = arr[high]  # last element as pivot
+def partition_random(arr, low, high):
+    """Partition using a randomized pivot."""
+    pivot_idx = random.randint(low, high)
+    arr[pivot_idx], arr[high] = arr[high], arr[pivot_idx]  # move pivot to end
+
+    pivot = arr[high]
     i = low - 1
 
     for j in range(low, high):
